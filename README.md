@@ -2,13 +2,21 @@
 
 A native macOS app that collects primary-source AI news, filters and ranks it locally, and uses an LLM you configure for classification, summaries, daily/weekly briefings and paragraph-aligned English–Chinese reading. Everything runs and is stored on your Mac; there is no server.
 
-- **Version:** 1.0.0
-- **Platform:** macOS 14+, Apple Silicon (arm64)
+## Download
+
+**[⬇ Download Global AI Radar v1.0.0 for Mac · 下载 DMG](https://github.com/Toy-Chang/Global-AI-Radar/releases/download/v1.0.0/Global-AI-Radar-v1.0.0-arm64.dmg)**
+
+macOS 14+ · Apple Silicon (arm64) · 2.32 MB
+
+The app is ad-hoc signed and has not been notarized by Apple.
+
+[Installation guide](#install) · [Release notes](https://github.com/Toy-Chang/Global-AI-Radar/releases/tag/v1.0.0) · [中文简介](#中文简介)
+
+## Technical details
+
 - **Stack:** Swift 6.4 (Swift 5 language mode), SwiftUI, Swift Concurrency, URLSession, system SQLite3, Keychain (Security), UserNotifications, ServiceManagement
 - **Dependencies:** none (no third-party packages)
 - **Build:** Swift Package Manager with Xcode Command Line Tools; full Xcode is not required
-
-[中文简介](#中文简介)
 
 ## Features
 
@@ -26,7 +34,7 @@ Each article shows where its text came from: full text from the publisher's feed
 
 ## Install
 
-1. Download `Global-AI-Radar-v1.0.0-arm64.dmg` from Releases, open it, drag **Global AI Radar** to Applications.
+1. [Download the DMG](https://github.com/Toy-Chang/Global-AI-Radar/releases/download/v1.0.0/Global-AI-Radar-v1.0.0-arm64.dmg), open it, and drag **Global AI Radar** to Applications.
 2. The app is ad-hoc signed, not notarized. On first launch, right-click the app → Open, or allow it in System Settings → Privacy & Security.
 3. Settings → Models: enter an API key for a provider, then **Test connection**.
 
@@ -148,7 +156,7 @@ Manually checked: the built app launched from the DMG, caught up the missed dail
 
 Global AI Radar 是本地运行的 macOS 全球 AI 情报与双语技术阅读应用。它采集国际一手 AI 资讯，在本地做去重和预评分，再用你配置的 LLM 分类、摘要、生成每日和每周简报，并提供英文原文与中文译文按段落对应的双栏阅读。数据全部保存在本机，API Key 只存在 macOS 钥匙串中。
 
-- 安装：打开 `Global-AI-Radar-v1.0.0-arm64.dmg`，把应用拖到「应用程序」。应用未公证，首次打开请右键 → 打开。
+- 安装：[下载 DMG](https://github.com/Toy-Chang/Global-AI-Radar/releases/download/v1.0.0/Global-AI-Radar-v1.0.0-arm64.dmg) 并打开，把应用拖到「应用程序」。应用未公证，首次打开请右键 → 打开。
 - 配置：设置 → 模型服务，填写 DeepSeek 或 UUAPI 的 Key 并测试连接；主窗口工具栏可以一键切换模型。
 - 不填 Key 也能采集资讯、阅读英文原文、查看本地排序简报。
 - 构建：安装 Xcode Command Line Tools 后运行 `./scripts/build-app.sh`。
