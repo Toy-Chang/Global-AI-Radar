@@ -1,0 +1,96 @@
+import Foundation
+
+/// Initial source catalogue. Seeded once into the database; users can edit, disable, add or delete afterwards.
+/// Every entry was checked against the live endpoint when this list was written (see README "Sources").
+public enum DefaultSources {
+    static func rel(_ repo: String, _ name: String, priority: Int = 0) -> SourceConfig {
+        SourceConfig(id: "gh-rel-" + repo.replacingOccurrences(of: "/", with: "-").lowercased(), name: name, kind: .feed,
+                     url: "https://github.com/\(repo)/releases.atom", group: .release, priority: priority,
+                     options: ["maxItems": "3", "maxAgeDays": "14"])
+    }
+
+    public static let all: [SourceConfig] = [
+        // Official
+        SourceConfig(id: "openai-news", name: "OpenAI News", kind: .feed, url: "https://openai.com/news/rss.xml",
+                     group: .official, priority: 2, options: ["maxItems": "15"]),
+        SourceConfig(id: "anthropic-news", name: "Anthropic News", kind: .sitemap, url: "https://www.anthropic.com/sitemap.xml",
+                     group: .official, priority: 2, options: ["pathPrefix": "https://www.anthropic.com/news/", "maxItems": "8"],
+                     note: "Anthropic 无官方 RSS；使用官方 sitemap.xml + 页面元数据。"),
+        SourceConfig(id: "anthropic-engineering", name: "Anthropic Engineering", kind: .sitemap, url: "https://www.anthropic.com/sitemap.xml",
+                     group: .official, priority: 2, options: ["pathPrefix": "https://www.anthropic.com/engineering/", "maxItems": "6", "maxAgeDays": "60"]),
+        SourceConfig(id: "deepmind-blog", name: "Google DeepMind Blog", kind: .feed, url: "https://deepmind.google/blog/rss.xml",
+                     group: .official, priority: 1),
+        SourceConfig(id: "google-developers", name: "Google Developers Blog (AI)", kind: .feed,
+                     url: "https://developers.googleblog.com/feeds/posts/default?alt=rss", group: .official, priority: 1,
+                     options: ["keywords": "gemini,ai,agent,model,llm,adk,gemma,api"],
+                     note: "Google AI for Developers 无独立 RSS；用 Google Developers Blog 并按 AI 关键词过滤。"),
+        SourceConfig(id: "google-ai-blog", name: "Google AI Blog (The Keyword)", kind: .feed, url: "https://blog.google/technology/ai/rss/",
+                     group: .official),
+        SourceConfig(id: "google-research", name: "Google Research Blog", kind: .feed, url: "https://research.google/blog/rss/",
+                     group: .official),
+        SourceConfig(id: "meta-ai-blog", name: "Meta AI Blog", kind: .htmlLinks, url: "https://ai.meta.com/blog/",
+                     group: .official, priority: 1,
+                     options: ["linkPattern": "https://ai\\.meta\\.com/blog/[a-z0-9-]+/", "maxItems": "6"],
+                     note: "Meta AI 无 RSS / sitemap；解析博客列表页链接。页面结构变化时可能失效。"),
+        SourceConfig(id: "microsoft-research", name: "Microsoft Research Blog", kind: .feed, url: "https://www.microsoft.com/en-us/research/feed/",
+                     group: .official, options: ["keywords": "ai,llm,agent,model,language,copilot,reasoning,learning"]),
+        SourceConfig(id: "nvidia-dev", name: "NVIDIA Developer Blog", kind: .feed, url: "https://developer.nvidia.com/blog/feed",
+                     group: .official, options: ["maxItems": "15"]),
+        SourceConfig(id: "aws-ml", name: "AWS Machine Learning Blog", kind: .feed, url: "https://aws.amazon.com/blogs/machine-learning/feed/",
+                     group: .official, options: ["maxItems": "15"]),
+        SourceConfig(id: "github-changelog", name: "GitHub Changelog (Copilot / AI)", kind: .feed, url: "https://github.blog/changelog/feed/",
+                     group: .release, priority: 1, options: ["keywords": "copilot,ai,agent,model,mcp,codex,claude,gemini"]),
+        // Releases
+        rel("anthropics/claude-code", "Claude Code Releases", priority: 1),
+        rel("openai/codex", "OpenAI Codex CLI Releases", priority: 1),
+        rel("google-gemini/gemini-cli", "Gemini CLI Releases", priority: 1),
+        rel("modelcontextprotocol/modelcontextprotocol", "MCP Specification Releases", priority: 1),
+        rel("anthropics/claude-agent-sdk-python", "Claude Agent SDK (Python) Releases"),
+        rel("openai/openai-agents-python", "OpenAI Agents SDK Releases"),
+        rel("langchain-ai/langgraph", "LangGraph Releases"),
+        rel("browser-use/browser-use", "Browser Use Releases"),
+        rel("ollama/ollama", "Ollama Releases"),
+        rel("vllm-project/vllm", "vLLM Releases"),
+        // Community
+        SourceConfig(id: "hacker-news", name: "Hacker News (AI)", kind: .hackerNews, url: "https://hn.algolia.com/api/v1/search_by_date",
+                     group: .community, options: ["minPoints": "80", "maxItems": "20", "maxAgeDays": "2"]),
+        SourceConfig(id: "github-rising", name: "GitHub Rising AI Repos", kind: .githubSearch, url: "https://api.github.com/search/repositories",
+                     group: .community,
+                     options: ["queries": "topic:llm|topic:ai-agents|topic:mcp|topic:agent|topic:claude-code", "minStars": "150", "maxAgeDays": "10"],
+                     note: "GitHub Trending 无官方 API；用官方 Search API 查近期创建且 Star 增长快的 AI 仓库。"),
+        SourceConfig(id: "hf-blog", name: "Hugging Face Blog", kind: .feed, url: "https://huggingface.co/blog/feed.xml", group: .community),
+        SourceConfig(id: "hf-trending-models", name: "Hugging Face Trending Models", kind: .hfTrendingModels,
+                     url: "https://huggingface.co/api/models?sort=trendingScore&limit=40", group: .community),
+        SourceConfig(id: "reddit-localllama", name: "Reddit r/LocalLLaMA", kind: .feed, url: "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day",
+                     group: .community, enabled: false,
+                     note: "Reddit 对未授权的 RSS/JSON 请求返回 403/404，需要 OAuth 应用。默认禁用。"),
+        // Newsletters
+        SourceConfig(id: "latent-space", name: "Latent Space", kind: .feed, url: "https://www.latent.space/feed", group: .newsletter, priority: 1),
+        SourceConfig(id: "simon-willison", name: "Simon Willison's Weblog", kind: .feed, url: "https://simonwillison.net/atom/everything/",
+                     group: .newsletter, priority: 1, options: ["maxItems": "15"]),
+        SourceConfig(id: "the-rundown", name: "The Rundown AI", kind: .feed, url: "https://www.therundown.ai/feed", group: .newsletter),
+        SourceConfig(id: "the-batch", name: "The Batch (DeepLearning.AI)", kind: .sitemap, url: "https://www.deeplearning.ai/sitemap.xml",
+                     group: .newsletter,
+                     options: ["pathPrefix": "https://www.deeplearning.ai/the-batch/", "exclude": "/the-batch/about,/the-batch/tag/,/the-batch/page/",
+                               "maxItems": "6"],
+                     note: "The Batch 无 RSS；使用官方 sitemap.xml。"),
+        SourceConfig(id: "bens-bites", name: "Ben's Bites", kind: .feed, url: "https://www.bensbites.com/feed", group: .newsletter),
+        SourceConfig(id: "interconnects", name: "Interconnects (Nathan Lambert)", kind: .feed, url: "https://www.interconnects.ai/feed", group: .newsletter),
+        SourceConfig(id: "import-ai", name: "Import AI (Jack Clark)", kind: .feed, url: "https://importai.substack.com/feed", group: .newsletter),
+        SourceConfig(id: "langchain-blog", name: "LangChain Blog", kind: .feed, url: "https://blog.langchain.com/rss.xml", group: .newsletter),
+        // Evaluation
+        SourceConfig(id: "arena-blog", name: "Arena (LMArena) Blog", kind: .sitemap, url: "https://news.lmarena.ai/sitemap.xml",
+                     group: .evaluation, options: ["pathPrefix": "https://arena.ai/blog/", "exclude": "/blog/author/,/blog/tag/", "maxItems": "5"]),
+        SourceConfig(id: "openrouter-models", name: "OpenRouter New Models", kind: .openRouterModels, url: "https://openrouter.ai/api/v1/models",
+                     group: .evaluation, note: "OpenRouter Rankings 页面无公开 API；改为跟踪公开 Models API 中的新上架模型与价格。"),
+        // Research
+        SourceConfig(id: "hf-daily-papers", name: "Hugging Face Daily Papers", kind: .hfDailyPapers, url: "https://huggingface.co/api/daily_papers",
+                     group: .research, priority: 1),
+        SourceConfig(id: "arxiv-agents", name: "arXiv: Agents / LLM Engineering", kind: .feed,
+                     url: "https://rss.arxiv.org/rss/cs.AI+cs.CL+cs.SE",
+                     group: .research,
+                     options: ["origin": "abstract", "maxItems": "15", "maxAgeDays": "5",
+                               "keywords": "agent,agentic,tool use,tool-use,retrieval-augmented,rag,code generation,coding,mcp,context engineering,llm"],
+                     note: "官方 arXiv RSS（每日更新，周末无更新）。arXiv Query API 有较严格限流（实测 429），不作为默认方式。"),
+    ]
+}
