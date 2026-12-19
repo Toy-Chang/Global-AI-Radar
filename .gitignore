@@ -1,0 +1,27 @@
+# SwiftPM / Xcode
+.build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+
+# Release artifacts (published via GitHub Releases, not committed)
+dist/
+*.dmg
+*.app/
+
+# Local data and secrets
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.*
+*.p12
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
